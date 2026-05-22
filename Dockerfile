@@ -1,22 +1,27 @@
 FROM python:3.12-slim
 
-# Install system packages (git, ffmpeg)
+# Install system packages
 RUN apt-get update \
-  && apt-get install -y git ffmpeg \
+  && apt-get install -y --no-install-recommends \
+       git \
+       ffmpeg \
   && rm -rf /var/lib/apt/lists/*
 
 # Set working directory
 WORKDIR /workspace
 
-# Upgrade pip to latest stable (25.1.1) and install JupyterLab (4.4.3)
-RUN python -m pip install --upgrade pip==25.1.1 \
-  && pip install \
-       jupyterlab==4.4.3 \
-       torch==2.6.0 \
-       ipykernel==6.29.5
+# Upgrade pip
+RUN python -m pip install --upgrade pip==25.1.1
 
-# Register Jupyter kernel (use a clear, friendly name!)
-RUN python -m ipykernel install --sys-prefix --name "nanogpt312" --display-name "NanoGPT Python 3.12"
+# Install Python packages
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+# Register Jupyter kernel
+RUN python -m ipykernel install \
+  --sys-prefix \
+  --name "nanogpt312" \
+  --display-name "NanoGPT Python 3.12"
 
 # Expose JupyterLab port
 EXPOSE 8888
