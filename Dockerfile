@@ -1,10 +1,13 @@
-FROM python:3.12-slim
+FROM python:3.12-slim-bookworm
+
+ENV DEBIAN_FRONTEND=noninteractive
 
 # Install system packages
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
        git \
        ffmpeg \
+    libgomp1 \
   && rm -rf /var/lib/apt/lists/*
 
 # Set working directory
@@ -15,7 +18,7 @@ RUN python -m pip install --upgrade pip==25.1.1
 
 # Install Python packages
 COPY requirements.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir -r /tmp/requirements.txt
+RUN python -m pip install --no-cache-dir -r /tmp/requirements.txt
 
 # Register Jupyter kernel
 RUN python -m ipykernel install \
